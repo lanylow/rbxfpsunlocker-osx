@@ -1,50 +1,73 @@
-#!/bin/sh
+#!/bin/bash
 
 targetFps=10000
-robloxPath="/Applications/Roblox.app"
 
-if [ ! -d $robloxPath ]; then
-  $robloxPath="~$robloxPath"
+# Function to find Roblox path
+find_roblox_path() {
+    case "$(uname -s)" in
+        Darwin*)    # macOS
+            echo "/Applications/Roblox.app"
+            ;;
+        Linux*)     # Linux
+            echo "$HOME/.local/share/grapejuice/prefixes/player/drive_c/Program Files (x86)/Roblox"
+            ;;
+        MINGW*|CYGWIN*|MSYS*)    # Windows
+            echo "$LOCALAPPDATA/Roblox/Versions/$(ls -t "$LOCALAPPDATA/Roblox/Versions" | head -n1)"
+            ;;
+        *)
+            echo "Unsupported operating system"
+            exit 1
+            ;;
+    esac
+}
 
-  if [ ! -d $robloxPath ]; then
-    echo "Roblox installation folder couldn't be found."
-    exit
-  fi
-fi
+# Find Roblox path
+robloxPath=$(find_roblox_path)
 
-clientSettingsPath="$robloxPath/Contents/MacOS/ClientSettings"
-
-if [ ! -d "$clientSettingsPath" ]; then
-  mkdir $clientSettingsPath
-fi
-
-echo "Do you want to use the Vulkan renderer? This will remove the FPS cap completely, but might break Roblox if you use an external monitor. (yes/no): "
-read useVulkan
-
-case $useVulkan in
-  yes)
-    clientSettings=" \
-    { \
-      \"DFIntTaskSchedulerTargetFps\": $targetFps, \
-      \"FFlagDebugGraphicsDisableMetal\": \"true\", \
-      \"FFlagDebugGraphicsPreferVulkan\": \"true\" \
-    } \
-    "
-    ;;
-
-  no)
-    clientSettings=" \
-    { \
-      \"DFIntTaskSchedulerTargetFps\": $targetFps \
-    } \
-    "
-    ;;
-
-  *)
-    echo "Unknown option."
+if [ ! -d "$robloxPath" ]; then
+    echo "Roblox installation folder couldn't be found at $robloxPath"
     exit 1
-    ;;
+fi
+
+# Set ClientSettings path based on OS
+case "$(uname -s)" in
+    Darwin*)    # macOS
+        clientSettingsPath="$robloxPath/Contents/MacOS/ClientSettings"
+        ;;
+    Linux*)     # Linux
+        clientSettingsPath="$robloxPath/ClientSettings"
+        ;;
+    MINGW*|CYGWIN*|MSYS*)    # Windows
+        clientSettingsPath="$robloxPath/ClientSettings"
+        ;;
 esac
 
-echo $clientSettings > "$clientSettingsPath/ClientAppSettings.json"
+# Create ClientSettings directory if it doesn't exist
+mkdir -p "$clientSettingsPath"
+
+# Prompt for Vulkan renderer
+echo "Do you want to use the Vulkan renderer? This will remove the FPS cap completely, but might break Roblox if you use an external monitor. (yes/no): "
+read -r useVulkan
+
+case $useVulkan in
+    [yY]|[yY][eE][sS])
+        clientSettings='{
+            "DFIntTaskSchedulerTargetFps": '$targetFps',
+            "FFlagDebugGraphicsDisableMetal": true,
+            "FFlagDebugGraphicsPreferVulkan": true
+        }'
+        ;;
+    [nN]|[nN][oO])
+        clientSettings='{
+            "DFIntTaskSchedulerTargetFps": '$targetFps'
+        }'
+        ;;
+    *)
+        echo "Invalid input. Please enter 'yes' or 'no'."
+        exit 1
+        ;;
+esac
+
+# Write settings to file
+echo "$clientSettings" > "$clientSettingsPath/ClientAppSettings.json"
 echo "The FPS unlocker has been installed in $robloxPath."
