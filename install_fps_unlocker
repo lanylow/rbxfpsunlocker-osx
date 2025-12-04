@@ -4,7 +4,7 @@ targetFps=10000
 robloxPath="/Applications/Roblox.app"
 
 if [ ! -d $robloxPath ]; then
-  $robloxPath="~$robloxPath"
+  robloxPath="~$robloxPath"
 
   if [ ! -d $robloxPath ]; then
     echo "Roblox installation folder couldn't be found."
@@ -15,7 +15,7 @@ fi
 clientSettingsPath="$robloxPath/Contents/MacOS/ClientSettings"
 
 if [ ! -d "$clientSettingsPath" ]; then
-  mkdir $clientSettingsPath
+  mkdir "$clientSettingsPath"
 fi
 
 echo "Do you want to use the Vulkan renderer? This will remove the FPS cap completely, but might break Roblox if you use an external monitor. (yes/no): "
@@ -26,8 +26,17 @@ case $useVulkan in
     clientSettings=" \
     { \
       \"DFIntTaskSchedulerTargetFps\": $targetFps, \
-      \"FFlagDebugGraphicsDisableMetal\": \"true\", \
-      \"FFlagDebugGraphicsPreferVulkan\": \"true\" \
+      \"FFlagTaskSchedulerLimitTargetFpsTo2402\": \"False\", \
+      \"DFIntNetworkPrediction\": \"120\", \
+      \"DFIntServerTickRate\": \"60\", \
+      \"FFlagDebugGraphicsPreferOpenGL\": \"True\", \
+      \"FFlagDebugGraphicsPreferVulkan\": \"True\", \
+      \"FFlagDebugGraphicsPreferD3D11\": \"True\", \
+      \"DFIntMaxFrameBufferSize\": \"4\", \
+      \"FIntRenderShadowIntensity\": \"0\", \
+      \"FIntRenderGrassHeightScaler\": \"0\", \
+      \"FFlagDisablePostFx\": \"True\", \
+      \"FFlagDebugGraphicsDisableMetal\": \"true\" \
     } \
     "
     ;;
@@ -35,7 +44,17 @@ case $useVulkan in
   no)
     clientSettings=" \
     { \
-      \"DFIntTaskSchedulerTargetFps\": $targetFps \
+      \"DFIntTaskSchedulerTargetFps\": $targetFps, \
+      \"FFlagTaskSchedulerLimitTargetFpsTo2402\": \"False\", \
+      \"DFIntNetworkPrediction\": \"120\", \
+      \"DFIntServerTickRate\": \"60\", \
+      \"FFlagDebugGraphicsPreferOpenGL\": \"True\", \
+      \"FFlagDebugGraphicsPreferVulkan\": \"True\", \
+      \"FFlagDebugGraphicsPreferD3D11\": \"True\", \
+      \"DFIntMaxFrameBufferSize\": \"4\", \
+      \"FIntRenderShadowIntensity\": \"0\", \
+      \"FIntRenderGrassHeightScaler\": \"0\", \
+      \"FFlagDisablePostFx\": \"True\" \
     } \
     "
     ;;
