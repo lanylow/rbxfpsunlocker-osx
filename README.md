@@ -16,7 +16,7 @@ And then run it using this command:
 sh install_fps_unlocker 
 ```
 After executing the script, you should see a confirmation that the unlocker was installed.
-<img width="1024" alt="image" src="https://github.com/lanylow/rbxfpsunlocker-osx/assets/31806776/0db1f1ec-5c78-4514-9849-a520860ae2ca">
+<img width="1024" alt="image" src="https://github.com/falrux/updated-rbxfpsunlocker-osx/assets/31806776/0db1f1ec-5c78-4514-9849-a520860ae2ca">
 
 *Note: you must run the command again when Roblox updates.*
 
